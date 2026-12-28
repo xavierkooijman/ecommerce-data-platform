@@ -50,10 +50,9 @@ class PostgresBronzeStore:
             "SELECT ingestion_id, payload FROM {} WHERE ingestion_id > %s"
         ).format(sql.Identifier("bronze", table))
         with self._connection_factory() as conn:
-            with self._connection_factory() as conn:
-                with conn.cursor(row_factory=class_row(BronzeRecord)) as cur:
-                    cur.execute(query, (last_ingestion_id or 0,))
-                    return cur.fetchall()
+            with conn.cursor(row_factory=class_row(BronzeRecord)) as cur:
+                cur.execute(query, (last_ingestion_id or 0,))
+                return cur.fetchall()
 
 class PostgresCheckpointStore:
     def __init__(self, connection_factory: PostgresConnectionFactory) -> None:
@@ -248,7 +247,8 @@ class PostgresPipelineRunStore:
                 rows_loaded = %s,
                 rows_inspected = %s,
                 rows_rejected = %s,
-                watermark = %s,
+                checkpoint_ts = %s,
+                checkpoint_num = %s,
                 error_message = %s
             WHERE run_id = %s AND task_id = %s AND try_number = %s
         """
@@ -263,7 +263,8 @@ class PostgresPipelineRunStore:
                     run.rows_loaded,
                     run.rows_inspected,
                     run.rows_rejected,
-                    run.watermark,
+                    run.checkpoint_ts,
+                    run.checkpoint_num,
                     run.error_message,
                     run.execution_context.run_id,
                     run.execution_context.task_id,
