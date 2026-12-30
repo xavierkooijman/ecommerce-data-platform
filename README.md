@@ -58,10 +58,9 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-### 3. Seed source database with sample data and build date dimension
+### 3. Seed source database with sample data, setup dbt and build date dimension
 ```bash
-uv run python scripts/seed_source.py
-uv run dbt build --project-dir dbt --select dim_date --indirect-selection cautious
+bash scripts/setup_dbt_and_source_db.sh
 ```
 
 Trigger DAGs in the Airflow UI at [http://localhost:8080](http://localhost:8080) 
